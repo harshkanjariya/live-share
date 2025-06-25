@@ -5,31 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>HKApp</title>
     <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.2/jquery.min.js"></script>
-    <script defer src="https://www.gstatic.com/firebasejs/7.15.4/firebase-auth.js"></script>
-    <script defer src="https://www.gstatic.com/firebasejs/7.15.4/firebase-database.js"></script>
-    <script defer src="https://www.gstatic.com/firebasejs/7.15.4/firebase-messaging.js"></script>
-    <script defer src="https://www.gstatic.com/firebasejs/7.15.4/firebase-storage.js"></script>
 
-    <script src="https://www.gstatic.com/firebasejs/7.15.4/firebase.js"></script>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" href="index.css">
-    <script>
-        const firebaseConfig = {
-            apiKey: "AIzaSyAoQ1HuwnShOoYo2zDGSGciYieNAnp7gvQ",
-            authDomain: "shared-edit.firebaseapp.com",
-            projectId: "shared-edit",
-            storageBucket: "shared-edit.appspot.com",
-            messagingSenderId: "1074107012675",
-            appId: "1:1074107012675:web:7ea00066e0c5ebc53226f6",
-            databaseURL: "https://shared-edit-default-rtdb.firebaseio.com",
-        };
-        firebase.initializeApp(firebaseConfig);
-    </script>
 </head>
 <body>
     <div class="menu">
         <div style="display: flex; flex-direction: row-reverse; padding: 5px">
-            <i class="fa fa-close" style="font-size: 26px;" onclick="$menu.removeClass('active')"></i>
+            <i class="fa fa-close" style="font-size: 26px;" onclick="$('.menu').removeClass('active')"></i>
         </div>
         <ul class="user-list"></ul>
         <ul>
@@ -47,6 +30,6 @@
         <ul class="user-list"></ul>
     </div>
     <textarea oninput="changed(this);"></textarea>
-    <script src="index.js"></script>
+    <script type="module" src="index.js"></script>
 </body>
 </html>
