@@ -594,3 +594,19 @@ textarea:focus {
 dialog .user-item:focus-visible {
     outline-offset: -2px;
 }
+
+.btn.push {
+    margin-top: auto;
+}
+
+.picker-secondary {
+    text-align: center;
+    cursor: pointer;
+}
+
+.picker-secondary input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}

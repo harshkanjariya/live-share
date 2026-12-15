@@ -37,7 +37,7 @@ if (params.has('share-target')) {
     // apps often repeat the link or title inside the text
     const shared = parts.filter((part, i) => !parts.some((other, j) => j !== i && other.includes(part) && (other !== part || j < i)));
     if (shared.length) sessionStorage.setItem('share', shared.join('\n'));
-    history.replaceState(null, '', location.pathname);
+    history.replaceState(null, '', location.pathname + location.hash);
 }
 let appendOnLoad;
 
@@ -320,6 +320,7 @@ $('signin-btn').addEventListener('click', async () => {
 $('logout-btn').addEventListener('click', async () => {
     $('logout-btn').disabled = true;
     await signOut(auth);
+    await window.caches?.delete('shared-edit-incoming');
     location.reload();
 });
 

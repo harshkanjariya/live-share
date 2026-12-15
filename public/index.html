@@ -4,11 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="color-scheme" content="light dark">
-    <title>HKApp</title>
+    <title>Shared Edit</title>
     <link rel="stylesheet" href="index.css">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="icon" href="icon-192.png">
-    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="icon" href="icon-sh-192.png">
+    <link rel="apple-touch-icon" href="icon-sh-192.png">
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#111513" media="(prefers-color-scheme: dark)">
     <script>
@@ -28,8 +28,8 @@
 
     <div class="screen" id="signin" hidden>
         <div class="card">
-            <div class="logo">HK</div>
-            <h1>HKApp</h1>
+            <div class="logo">SH</div>
+            <h1>Shared Edit</h1>
             <p>Shared notes that update live. Sign in to continue.</p>
             <button type="button" class="btn btn-primary" id="signin-btn">Continue with Google</button>
             <p class="error" id="signin-error" role="alert" hidden></p>
@@ -39,8 +39,8 @@
     <div class="app" id="app" hidden>
         <aside class="sidebar" id="sidebar" aria-label="Conversations">
             <header class="bar">
-                <div class="logo logo-small">HK</div>
-                <strong class="grow">HKApp</strong>
+                <div class="logo logo-small">SH</div>
+                <strong class="grow">Shared Edit</strong>
                 <button type="button" class="icon-btn mobile-only" id="close-menu" aria-label="Close menu">
                     <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
                 </button>
@@ -114,6 +114,11 @@
             </header>
 
             <div class="files">
+                <section class="usage" id="incoming" aria-live="polite" hidden>
+                    <strong id="incoming-name"></strong>
+                    <small id="incoming-info"></small>
+                    <button type="button" class="btn" id="incoming-discard">Discard</button>
+                </section>
                 <section class="usage" aria-label="Storage">
                     <div class="usage-row">
                         <strong id="usage-used"></strong>

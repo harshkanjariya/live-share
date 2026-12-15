@@ -12,7 +12,19 @@ const SLOTS = 10;
 const MAX_FILE = 100 * 1024 * 1024;
 const CAPACITY = SLOTS * MAX_FILE;
 
+const SHARE_CACHE = 'shared-edit-incoming'; // filled by sw.js
+const SHARE_KEY = '/__share-file';
+
 const $ = (id) => document.getElementById(id);
+
+async function sharedFile() {
+    const response = await (await window.caches?.open(SHARE_CACHE))?.match(SHARE_KEY);
+    if (!response) return null;
+    const name = decodeURIComponent(response.headers.get('X-File-Name') || 'shared-file');
+    return new File([await response.blob()], name, {type: response.headers.get('Content-Type')});
+}
+
+const forgetSharedFile = () => window.caches?.delete(SHARE_CACHE);
 
 export function formatSize(bytes) {
     if (bytes < 1024) return bytes + ' B';
@@ -41,6 +53,7 @@ export function initFiles(app, db, email) {
     const errors = {};
     const cards = [];
     const loaded = new Set();
+    let incoming = null;          // a file from the share menu, waiting for a slot
 
     const fileAt = (slot) => storageRef(storage, 'slots/' + slot);
     const recordAt = (slot) => ref(db, 'files/' + slot);
@@ -56,6 +69,32 @@ export function initFiles(app, db, email) {
         $('usage-free').textContent = formatSize(Math.max(CAPACITY - used, 0)) + ' free';
         $('usage-total').textContent = `${count} of ${SLOTS} slots · ${formatSize(CAPACITY)} total · ${formatSize(MAX_FILE)} per file`;
         $('usage-bar').value = used / CAPACITY;
+    }
+
+    function renderIncoming() {
+        $('incoming').hidden = !incoming;
+        if (incoming) {
+            const tooBig = incoming.size > MAX_FILE;
+            const full = loaded.size === SLOTS && Object.values(records).filter(Boolean).length === SLOTS;
+            $('incoming-name').textContent = incoming.name;
+            $('incoming-info').textContent = formatSize(incoming.size) + ' · ' + (
+                tooBig ? `Too large. The limit is ${formatSize(MAX_FILE)}.`
+                    : full ? 'All slots are full. Remove a file to make room.'
+                        : 'Choose an empty slot below. Everyone signed in will see it.');
+        }
+        cards.forEach((card, slot) => renderSlot(slot));
+    }
+
+    async function uploadShared(slot) {
+        const file = incoming;
+        incoming = null; // so it can't be put in two slots
+        renderIncoming();
+        if (await start(slot, file)) {
+            await forgetSharedFile();
+        } else {
+            incoming = file; // keep it for another try
+            renderIncoming();
+        }
     }
 
     function renderSlot(slot) {
@@ -75,7 +114,14 @@ export function initFiles(app, db, email) {
             input.type = 'file';
             input.addEventListener('change', () => input.files[0] && start(slot, input.files[0]));
             picker.append(input);
-            card.append(el('p', 'muted', 'Empty'), picker);
+            card.append(el('p', 'muted', 'Empty'));
+            if (incoming && incoming.size <= MAX_FILE) {
+                card.append(button('Upload shared file', () => uploadShared(slot), 'btn btn-primary push'));
+                picker.classList.remove('picker');
+                picker.classList.add('picker-secondary');
+            }
+            card.append(picker);
+            if (errors[slot]) card.append(el('p', 'error', errors[slot]));
         } else {
             const name = el('strong', 'file-name', record.name);
             const details = `${formatSize(record.size)} · ${record.type}`;
@@ -101,14 +147,15 @@ export function initFiles(app, db, email) {
             }
             card.append(actions);
         }
-        if (errors[slot]) card.append(el('p', 'error', errors[slot]));
+        if (record && errors[slot]) card.append(el('p', 'error', errors[slot]));
     }
 
     async function start(slot, file) {
         delete errors[slot];
         if (file.size > MAX_FILE) {
             errors[slot] = `${file.name} is ${formatSize(file.size)}. The limit is ${formatSize(MAX_FILE)}.`;
-            return renderSlot(slot);
+            renderSlot(slot);
+            return false;
         }
 
         const record = {
@@ -145,12 +192,14 @@ export function initFiles(app, db, email) {
                 return mine(current) ? {...record, url} : undefined;
             });
             if (!saved.snapshot.exists()) await deleteStored(slot); // cleared while uploading
+            return true;
         } catch (error) {
             console.error(error);
             if (error.message === 'taken') errors[slot] = 'Someone else just used this slot.';
             else if (error.code !== 'storage/canceled') errors[slot] = 'Upload failed. Please try again.';
             await runTransaction(recordAt(slot), (current) => current === null || mine(current) ? null : undefined)
                 .catch(console.error);
+            return false;
         } finally {
             uploads.delete(slot);
             renderSlot(slot);
@@ -180,12 +229,23 @@ export function initFiles(app, db, email) {
             records[slot] = snap.val();
             renderSlot(slot);
             renderUsage();
+            if (incoming) renderIncoming();
         }, (error) => {
             console.error(error);
             cards[slot].replaceChildren(el('p', 'error', "Couldn't load this slot."));
         });
     }
     renderUsage();
+
+    $('incoming-discard').addEventListener('click', async () => {
+        incoming = null;
+        await forgetSharedFile();
+        renderIncoming();
+    });
+    sharedFile().then((file) => {
+        incoming = file;
+        renderIncoming();
+    }).catch(console.error);
 
     addEventListener('beforeunload', (event) => {
         if (uploads.size) event.preventDefault();
