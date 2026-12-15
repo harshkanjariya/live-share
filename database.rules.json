@@ -1,0 +1,38 @@
+{
+  "rules": {
+    "public": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "user": {
+      ".read": "auth != null",
+      "$user": {
+        ".write": "auth != null && auth.token.email_verified === true && $user === auth.token.email.replace('.', ',')"
+      }
+    },
+    "all": {
+      "$pair": {
+        ".read": "auth != null && auth.token.email_verified === true && (($pair.beginsWith(auth.token.email.replace('.', ',') + '_') && root.child('user').child($pair.replace(auth.token.email.replace('.', ',') + '_', '')).exists()) || ($pair.endsWith('_' + auth.token.email.replace('.', ',')) && root.child('user').child($pair.replace('_' + auth.token.email.replace('.', ','), '')).exists()))",
+        ".write": "auth != null && auth.token.email_verified === true && (($pair.beginsWith(auth.token.email.replace('.', ',') + '_') && root.child('user').child($pair.replace(auth.token.email.replace('.', ',') + '_', '')).exists()) || ($pair.endsWith('_' + auth.token.email.replace('.', ',')) && root.child('user').child($pair.replace('_' + auth.token.email.replace('.', ','), '')).exists()))"
+      }
+    },
+    "files": {
+      ".read": "auth != null",
+      "$slot": {
+        ".write": "auth != null && $slot.matches(/^([1-9]|10)$/)"
+      }
+    },
+    "meta": {
+      "public": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        ".validate": "newData.isNumber() && newData.val() >= 0"
+      },
+      "$pair": {
+        ".read": "auth != null && auth.token.email_verified === true && (($pair.beginsWith(auth.token.email.replace('.', ',') + '_') && root.child('user').child($pair.replace(auth.token.email.replace('.', ',') + '_', '')).exists()) || ($pair.endsWith('_' + auth.token.email.replace('.', ',')) && root.child('user').child($pair.replace('_' + auth.token.email.replace('.', ','), '')).exists()))",
+        ".write": "auth != null && auth.token.email_verified === true && (($pair.beginsWith(auth.token.email.replace('.', ',') + '_') && root.child('user').child($pair.replace(auth.token.email.replace('.', ',') + '_', '')).exists()) || ($pair.endsWith('_' + auth.token.email.replace('.', ',')) && root.child('user').child($pair.replace('_' + auth.token.email.replace('.', ','), '')).exists()))",
+        ".validate": "newData.isNumber() && newData.val() >= 0"
+      }
+    }
+  }
+}

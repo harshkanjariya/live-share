@@ -1,35 +1,139 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="color-scheme" content="light dark">
     <title>HKApp</title>
-    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.2/jquery.min.js"></script>
-
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" href="index.css">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#111513" media="(prefers-color-scheme: dark)">
+    <script>
+        // can fire before the module below has loaded, so catch it here
+        addEventListener('beforeinstallprompt', (event) => {
+            event.preventDefault();
+            window.installPrompt = event;
+            dispatchEvent(new Event('installable'));
+        });
+    </script>
 </head>
 <body>
-    <div class="menu">
-        <div style="display: flex; flex-direction: row-reverse; padding: 5px">
-            <i class="fa fa-close" style="font-size: 26px;" onclick="$('.menu').removeClass('active')"></i>
-        </div>
-        <ul class="user-list"></ul>
-        <ul>
-            <li></li>
-            <li onclick="auth.signOut().then(function() {
-                  location.reload();
-                });">Logout
-            </li>
-        </ul>
+    <div class="screen" id="boot" role="status">
+        <span class="spinner"></span>
+        <p>Loading…</p>
     </div>
-    <div class="column">
-        <div class="menu-btn">
-            <i class="fa fa-bars" style="color: white; font-size: 26px"></i>
+
+    <div class="screen" id="signin" hidden>
+        <div class="card">
+            <div class="logo">HK</div>
+            <h1>HKApp</h1>
+            <p>Shared notes that update live. Sign in to continue.</p>
+            <button type="button" class="btn btn-primary" id="signin-btn">Continue with Google</button>
+            <p class="error" id="signin-error" role="alert" hidden></p>
         </div>
-        <ul class="user-list"></ul>
     </div>
-    <textarea oninput="changed(this);"></textarea>
+
+    <div class="app" id="app" hidden>
+        <aside class="sidebar" id="sidebar" aria-label="Conversations">
+            <header class="bar">
+                <div class="logo logo-small">HK</div>
+                <strong class="grow">HKApp</strong>
+                <button type="button" class="icon-btn mobile-only" id="close-menu" aria-label="Close menu">
+                    <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+            </header>
+
+            <div class="pages">
+                <a class="user-item" id="files-link" href="#files">
+                    <span class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5"/></svg></span>
+                    <span class="grow">Files</span>
+                </a>
+            </div>
+
+            <div class="search">
+                <input type="search" id="search" placeholder="Search people" aria-label="Search people" autocomplete="off">
+            </div>
+
+            <nav class="list-wrap">
+                <ul class="user-list" id="user-list"></ul>
+                <p class="empty" id="no-results" hidden>No one found</p>
+            </nav>
+
+            <button type="button" class="btn install" id="install-btn" hidden>Install app</button>
+
+            <footer class="account">
+                <span class="avatar" id="my-avatar"></span>
+                <span class="grow who">
+                    <strong id="my-name"></strong>
+                    <small id="my-email"></small>
+                </span>
+                <button type="button" class="icon-btn" id="logout-btn" aria-label="Log out" title="Log out">
+                    <svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>
+                </button>
+            </footer>
+        </aside>
+
+        <div class="scrim" id="scrim"></div>
+
+        <main class="content" id="notes-view">
+            <header class="bar">
+                <button type="button" class="icon-btn mobile-only open-menu" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+                    <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
+                <div class="grow title">
+                    <h2 id="chat-title">Public</h2>
+                    <small id="chat-subtitle"></small>
+                </div>
+                <span class="status" id="status" role="status"></span>
+            </header>
+
+            <div class="editor">
+                <textarea id="note" disabled aria-label="Shared note"></textarea>
+                <div class="overlay" id="note-loading">
+                    <span class="spinner"></span>
+                </div>
+                <div class="overlay" id="note-error" role="alert" hidden>
+                    <p>Couldn't load this note.</p>
+                    <button type="button" class="btn" id="retry-btn">Try again</button>
+                </div>
+            </div>
+        </main>
+
+        <main class="content" id="files-view" hidden>
+            <header class="bar">
+                <button type="button" class="icon-btn mobile-only open-menu" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+                    <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
+                <div class="grow title">
+                    <h2>Files</h2>
+                    <small>Anyone signed in can download or remove</small>
+                </div>
+            </header>
+
+            <div class="files">
+                <section class="usage" aria-label="Storage">
+                    <div class="usage-row">
+                        <strong id="usage-used"></strong>
+                        <span id="usage-free"></span>
+                    </div>
+                    <progress id="usage-bar" value="0"></progress>
+                    <small id="usage-total"></small>
+                </section>
+                <ul class="slots" id="slots"></ul>
+            </div>
+        </main>
+    </div>
+
+    <dialog id="share-dialog" aria-labelledby="share-title">
+        <h2 id="share-title">Send to…</h2>
+        <p class="share-preview" id="share-preview"></p>
+        <ul class="user-list" id="share-list"></ul>
+        <button type="button" class="btn" id="share-cancel">Discard</button>
+    </dialog>
+
     <script type="module" src="index.js"></script>
 </body>
 </html>
