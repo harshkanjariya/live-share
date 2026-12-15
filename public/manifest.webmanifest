@@ -21,7 +21,7 @@
       "title": "title",
       "text": "text",
       "url": "url",
-      "files": [{"name": "file", "accept": ["*/*"]}]
+      "files": [{"name": "file", "accept": ["video/*", "image/*", "audio/*", "application/*", "text/*", "*/*"]}]
     }
   }
 }
