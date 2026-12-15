@@ -11,7 +11,7 @@ import {get, getDatabase, onValue, ref, set, update} from "https://www.gstatic.c
 
 const firebaseConfig = {
     apiKey: "AIzaSyAoQ1HuwnShOoYo2zDGSGciYieNAnp7gvQ",
-    authDomain: "shared-edit.firebaseapp.com",
+    authDomain: "shared-edit.web.app",
     projectId: "shared-edit",
     storageBucket: "shared-edit.firebasestorage.app",
     messagingSenderId: "1074107012675",
@@ -310,7 +310,7 @@ $('signin-btn').addEventListener('click', async () => {
         await signInWithPopup(auth, provider);
     } catch (error) {
         console.error(error);
-        $('signin-error').textContent = 'Sign-in failed. Please try again.';
+        $('signin-error').textContent = 'Sign-in failed (' + (error.code || error.message) + '). Please try again.';
         $('signin-error').hidden = false;
     } finally {
         $('signin-btn').disabled = false;
